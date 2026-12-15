@@ -29,8 +29,8 @@ Guest download counting currently uses a browser-stored visitor ID recorded serv
 
 1. Create a local `.env` file from `.env.example`.
 2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-3. Apply the database schema/migrations in `supabase/migrations` when setting up a fresh project.
-4. Deploy the Edge Function in `supabase/functions/request-design-download`.
+3. The connected DesignVault project already has the core tables, RLS policies and storage buckets applied. The live migration history is recorded in Supabase.
+4. Deploy the Edge Function in `supabase/functions/request-design-download` when recreating the backend in another project.
 5. Never put a Supabase secret/service-role key in frontend environment variables or source code.
 
 The Supabase project used during development is in the Mumbai region. Its schema uses RLS, a private download bucket and admin-only upload policies.
