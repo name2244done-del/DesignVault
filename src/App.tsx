@@ -125,7 +125,13 @@ function DesignDetail({ designs, userId }: { designs: (Design & { demoImage?: st
       let visitorId = localStorage.getItem('designvault-visitor-id');
       if (!visitorId) { visitorId = crypto.randomUUID(); localStorage.setItem('designvault-visitor-id', visitorId); }
       const { data, error } = await supabase.functions.invoke('request-design-download', { body: { designId: design.id, visitorId } });
-      if (error) throw error;
+      if (error) {
+        const response = (error as { context?: Response }).context;
+        const payload = response ? await response.clone().json().catch(() => null) as { error?: string; message?: string } | null : null;
+        if (payload?.error === 'login_required') { navigate('/login?reason=guest-limit&next=' + encodeURIComponent('/design/' + design.slug)); return; }
+        if (payload?.error === 'free_limit_reached' || payload?.error === 'subscription_required') { navigate('/plans'); return; }
+        throw new Error(payload?.message || error.message);
+      }
       if (data?.error === 'login_required') { navigate('/login?reason=guest-limit&next=' + encodeURIComponent('/design/' + design.slug)); return; }
       if (data?.error === 'free_limit_reached' || data?.error === 'subscription_required') { navigate('/plans'); return; }
       if (!data?.url) throw new Error('The download could not be prepared.');
