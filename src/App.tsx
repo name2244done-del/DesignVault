@@ -137,8 +137,8 @@ function DesignDetail({ designs, userId }: { designs: (Design & { demoImage?: st
   return <><section className="detail-top page-width"><Link to="/gallery" className="back-link"><ArrowLeft size={15} /> Back to gallery</Link><div className="detail-layout"><div className="detail-art glass"><img src={imageFor(design)} alt={design.title} /></div><div className="detail-copy"><span className="eyebrow glass">{design.access_tier === 'premium' ? <><Crown size={13} /> PREMIUM COLLECTION</> : 'DESIGNVAULT COLLECTION'}</span><h1>{design.title}</h1><p className="detail-category">{design.categories?.name || 'Creative design'}</p><p className="detail-description">{design.description || 'A selected piece from the DesignVault creative collection.'}</p><div className="tag-list">{design.tags.map(tag => <span key={tag}>#{tag}</span>)}</div><button className="primary-btn download-action" onClick={handleDownload} disabled={busy}><Download size={17} />{busy ? 'Preparing download...' : 'Download design'}<ArrowRight size={16} /></button>{message && <p className="inline-message">{message}</p>}<p className="detail-note"><ShieldCheck size={14} /> Secure download access. Free and membership limits apply.</p></div></div></section></>;
 }
 
-function AuthPage({ adminOnly = false, onAuthenticated }: { adminOnly?: boolean; onAuthenticated: (role: string) => void }) {
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+function AuthPage({ adminOnly = false, initialMode = 'login', onAuthenticated }: { adminOnly?: boolean; initialMode?: 'login' | 'signup'; onAuthenticated: (role: string) => void }) {
+  const [mode, setMode] = useState<'login' | 'signup'>(adminOnly ? 'login' : initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -201,6 +201,24 @@ function AdminDashboard({ designs, categories, onRefresh }: { designs: (Design &
   const [download, setDownload] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [freeLimit, setFreeLimit] = useState('5');
+  const [savingLimit, setSavingLimit] = useState(false);
+  useEffect(() => {
+    if (categories.length && !categories.some(c => c.id === categoryId)) setCategoryId(categories[0].id);
+  }, [categories, categoryId]);
+  useEffect(() => {
+    if (supabase) supabase.from('site_settings').select('value').eq('key', 'free_account_download_limit').maybeSingle()
+      .then(({ data }) => setFreeLimit(String((data?.value as { limit?: number } | null)?.limit ?? 5)));
+  }, []);
+  const saveLimit = async () => {
+    if (!supabase) return;
+    const parsed = Number(freeLimit);
+    if (!Number.isInteger(parsed) || parsed < 0) { setMessage('Enter a valid whole-number limit.'); return; }
+    setSavingLimit(true);
+    const { error } = await supabase.from('site_settings').upsert({ key: 'free_account_download_limit', value: { limit: parsed } });
+    setSavingLimit(false);
+    setMessage(error ? error.message : 'Free account limit updated.');
+  };
   const createDesign = async (e: FormEvent) => {
     e.preventDefault(); if (!supabase || !preview || !download) { setMessage('Select both a preview image and a downloadable file.'); return; }
     setBusy(true); setMessage('');
