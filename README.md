@@ -1,6 +1,52 @@
 # DesignVault
 
-A cinematic, glassmorphism-first design inspiration gallery built with React, TypeScript, Vite and Framer Motion.
+A multi-page visual discovery and design inspiration platform built with React, TypeScript, Vite, Framer Motion and Supabase.
+
+## Public pages
+
+- Home
+- Gallery with search and category filters
+- Categories
+- Trending
+- Design detail pages
+- About
+- Contact
+- Membership plans
+
+There is no public login link in the main navigation. A visitor is prompted to sign in after using the three guest downloads. A private admin sign-in lives at `/admin/login`.
+
+## Download access
+
+- Guests: 3 downloads per browser visitor ID.
+- Signed-in free accounts: monthly limit controlled by the administrator in Admin Dashboard.
+- Active membership: full download access.
+- Premium-only designs require an active membership.
+- Admin accounts can publish and manage designs.
+
+Guest download counting currently uses a browser-stored visitor ID recorded server-side. Clearing browser storage or switching browsers can reset that guest ID; this is a lightweight guest allowance, not identity-grade anti-abuse protection.
+
+## Supabase setup
+
+1. Create a local `.env` file from `.env.example`.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Apply the database schema/migrations in `supabase/migrations` when setting up a fresh project.
+4. Deploy the Edge Function in `supabase/functions/request-design-download`.
+5. Never put a Supabase secret/service-role key in frontend environment variables or source code.
+
+The Supabase project used during development is in the Mumbai region. Its schema uses RLS, a private download bucket and admin-only upload policies.
+
+## Background videos
+
+Add separate MP4 files in `public/videos/`:
+
+- `home.mp4`
+- `gallery.mp4`
+- `categories.mp4`
+- `trending.mp4`
+- `about.mp4`
+- `contact.mp4`
+
+The site uses a gradient fallback until each video is supplied.
 
 ## Run locally
 
@@ -9,14 +55,10 @@ npm install
 npm run dev
 ```
 
-## Replace the hero background video
-
-Add your supplied MP4 file at `public/videos/background.mp4`. The video is fixed to the viewport, muted, looping and plays inline. Page content scrolls independently above it. A poster/ambient fallback is shown until the video is supplied.
-
 ## Build
 
 ```bash
 npm run build
 ```
 
-The current gallery cards and categories are sample content; connect a content source when the gallery workflow is finalized.
+The sample designs are temporary preview content. Original design images and downloadable files are added through the Admin Dashboard after the administrator account is provisioned.
