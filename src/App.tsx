@@ -1,8 +1,10 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronDown, Crown, Download, Eye, Flame, Grid2X2, Image as ImageIcon, Laptop, LogOut, Mail, Menu, Mouse, Palette, Play, Search, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react';
-import { Category, Design, isSupabaseConfigured, publicPreviewUrl, supabase } from './lib/supabase';
+import { isSupabaseConfigured, publicPreviewUrl, supabase } from './lib/supabase';
+import type { Category, Design } from './lib/supabase';
 
 const demoCategories = [
   { id: 'c1', name: 'Website UI', slug: 'website-ui', description: 'Landing pages, portfolios and web experiences.', image_path: null, display_order: 1, is_active: true },
@@ -22,7 +24,7 @@ const demoDesigns = [
   { id: 'demo-4', title: 'Crimson Ronin', slug: 'crimson-ronin', description: 'A dramatic character concept with a strong silhouette and rich atmosphere.', category_id: 'c5', preview_path: null, download_path: null, source_url: null, tags: ['character', 'anime', 'art'], access_tier: 'premium', is_featured: false, is_trending: true, status: 'published', created_at: new Date().toISOString(), categories: { name: 'Illustrations', slug: 'illustrations' }, demoImage: 'photo-1518709268805-4e9042af9f23' },
   { id: 'demo-5', title: 'Minimal Objects', slug: 'minimal-objects', description: 'A clean geometric composition exploring shape, light and material.', category_id: 'c3', preview_path: null, download_path: null, source_url: null, tags: ['minimal', '3d', 'geometry'], access_tier: 'free', is_featured: false, is_trending: false, status: 'published', created_at: new Date().toISOString(), categories: { name: 'Graphic Design', slug: 'graphic-design' }, demoImage: 'photo-1550745165-9bc0b252726f' },
   { id: 'demo-6', title: 'Aurora Interface', slug: 'aurora-interface', description: 'A modern interface concept built around clarity and soft visual contrast.', category_id: 'c2', preview_path: null, download_path: null, source_url: null, tags: ['interface', 'app', 'ui'], access_tier: 'premium', is_featured: true, is_trending: false, status: 'published', created_at: new Date().toISOString(), categories: { name: 'Mobile App UI', slug: 'mobile-app-ui' }, demoImage: 'photo-1550745165-9bc0b252726f' },
-] as (Design & { demoImage?: string })[];
+] as unknown as (Design & { demoImage?: string })[];
 
 const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=85`;
 const imageFor = (d: Design & { demoImage?: string }) => publicPreviewUrl(d.preview_path) || (d.demoImage ? photo(d.demoImage) : photo('photo-1557683316-973673baf926'));
@@ -313,7 +315,7 @@ function RoutedApp() {
       <Route path="/about" element={<About />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<AuthPage onAuthenticated={authenticated} />} />
-      <Route path="/signup" element={<AuthPage onAuthenticated={authenticated} />} />
+      <Route path="/signup" element={<AuthPage initialMode="signup" onAuthenticated={authenticated} />} />
       <Route path="/admin/login" element={<AuthPage adminOnly onAuthenticated={authenticated} />} />
       <Route path="/account" element={session ? <Account userId={session.user.id} /> : <Navigate to="/login" replace />} />
       <Route path="/admin" element={authLoading ? <PageIntro eyebrow="SECURE AREA" title="Checking access..." text="Please wait." /> : role === 'admin' ? <AdminDashboard designs={designs} categories={categories} onRefresh={loadContent} /> : <Navigate to="/admin/login" replace />} />
