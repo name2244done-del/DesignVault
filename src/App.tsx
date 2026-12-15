@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  ArrowDown, ArrowRight, Bell, ChevronDown, Crown, Flame, Grid2X2,
+  ArrowDown, ArrowRight, ChevronDown, Crown, Flame, Grid2X2,
   Image as ImageIcon, Laptop, Mail, Menu, Moon, Mouse, Palette,
-  Play, Search, Sparkles, Sun, UserRound, X, Eye
+  Play, Sparkles, Sun, UserRound, X, Eye
 } from 'lucide-react';
 
 const categories = [
   { name: 'Website UI', icon: Laptop, image: 'photo-1460925895917-afdab827c52f' },
   { name: 'Anime', icon: Sparkles, image: 'photo-1578632767115-351cf4d69c9a' },
   { name: 'Graphic Design', icon: Palette, image: 'photo-1541701494587-cb58502866ab' },
-  { name: 'App UI', icon: ImageIcon, image: 'photo-151 phone' },
+  { name: 'App UI', icon: ImageIcon, image: 'photo-1512941937669-90a1b58e7e9c' },
   { name: 'Logos', icon: Crown, image: 'photo-1626785774573-4b799315345d' },
   { name: 'Backgrounds', icon: ImageIcon, image: 'photo-1500530855697-b586d89ba3ee' },
 ];
