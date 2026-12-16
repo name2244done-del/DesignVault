@@ -266,3 +266,6 @@
     background:rgba(20,21,23,.88);backdrop-filter:none;-webkit-backdrop-filter:none;
   }
 }
+
+/* Individual static backdrops for each design detail page */
+.detail-background{position:fixed;inset:0;z-index:-3;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;filter:saturate(1.08) brightness(.78)}
