@@ -39,6 +39,7 @@ const detailBackgrounds: Record<string, string> = {
 const pageVideos: Record<string, string> = {
   '/': '/videos/home.mp4', '/gallery': '/videos/gallery.mp4', '/categories': '/videos/categories.mp4',
   '/trending': '/videos/trending.mp4', '/about': '/videos/about.mp4', '/contact': '/videos/contact.mp4',
+  '/login': '/videos/login-background.mp4', '/signup': '/videos/login-background.mp4', '/admin/login': '/videos/login-background.mp4',
 };
 const navItems = [
   { to: '/', label: 'Home', icon: Grid2X2 }, { to: '/gallery', label: 'Gallery', icon: ImageIcon },
