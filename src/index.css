@@ -269,3 +269,7 @@
 
 /* Individual static backdrops for each design detail page */
 .detail-background{position:fixed;inset:0;z-index:-3;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;filter:saturate(1.08) brightness(.78)}
+
+.admin-page-bg{position:relative;isolation:isolate;min-height:calc(100vh - 90px);padding:1px 0 48px;background:linear-gradient(180deg,rgba(5,7,18,.62),rgba(5,7,18,.82)),url("https://files.catbox.moe/ilwxlk.jpg") center/cover fixed no-repeat}
+.admin-page-bg:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.08),transparent 58%)}
+.admin-page-bg .page-width,.admin-page-bg .page-intro{position:relative}
