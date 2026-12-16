@@ -28,6 +28,14 @@ const demoDesigns = [
 
 const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=85`;
 const imageFor = (d: Design & { demoImage?: string }) => publicPreviewUrl(d.preview_path) || (d.demoImage ? photo(d.demoImage) : photo('photo-1557683316-973673baf926'));
+const detailBackgrounds: Record<string, string> = {
+  'electric-dreams': 'https://files.catbox.moe/to0of5.jpg',
+  'neon-metropolis': 'https://files.catbox.moe/8gog0g.jpg',
+  'cloud-kingdom': 'https://files.catbox.moe/4hzrxa.jpg',
+  'crimson-ronin': 'https://files.catbox.moe/5hr6yt.jpg',
+  'minimal-objects': 'https://files.catbox.moe/3urhjs.jpg',
+  'aurora-interface': 'https://files.catbox.moe/q1j8v8.jpg',
+};
 const pageVideos: Record<string, string> = {
   '/': '/videos/home.mp4', '/gallery': '/videos/gallery.mp4', '/categories': '/videos/categories.mp4',
   '/trending': '/videos/trending.mp4', '/about': '/videos/about.mp4', '/contact': '/videos/contact.mp4',
@@ -291,6 +299,7 @@ function RoutedApp() {
   const [authLoading, setAuthLoading] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
   const video = pageVideos[location.pathname] ?? '';
+  const detailBackground = location.pathname.startsWith('/design/') ? detailBackgrounds[location.pathname.split('/').pop() || ''] : undefined;
   const loadContent = async () => {
     if (!supabase) return;
     const [designResult, categoryResult] = await Promise.all([
@@ -326,7 +335,7 @@ function RoutedApp() {
   const authenticated = (nextRole: string) => setRole(nextRole);
   const needsAdmin = location.pathname.startsWith('/admin') && location.pathname !== '/admin/login';
   return <main className="app">
-    {video && !videoFailed && <video key={video} className="fixed-video" autoPlay muted loop playsInline onError={() => setVideoFailed(true)}><source src={video} type="video/mp4" /></video>}
+    {detailBackground ? <div className="detail-background" style={{ backgroundImage: `url("${detailBackground}")` }} /> : video && !videoFailed && <video key={video} className="fixed-video" autoPlay muted loop playsInline onError={() => setVideoFailed(true)}><source src={video} type="video/mp4" /></video>}
     <div className="video-shade" /><div className="ambient" />
     <Header query={query} setQuery={setQuery} userEmail={session?.user.email} onSignOut={signOut} />
     <Routes>
