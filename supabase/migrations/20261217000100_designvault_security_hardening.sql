@@ -11,9 +11,12 @@ REVOKE ALL ON TABLE public.contact_messages FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.contact_messages TO authenticated;
 DROP POLICY IF EXISTS "Visitors can submit contact messages" ON public.contact_messages;
 
-REVOKE INSERT ON TABLE public.download_events FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.download_events FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.download_events TO authenticated;
 DROP POLICY IF EXISTS "Users record own downloads" ON public.download_events;
 REVOKE ALL ON TABLE public.guest_download_events FROM PUBLIC, anon, authenticated;
+DROP POLICY IF EXISTS "No direct client access" ON public.guest_download_events;
+CREATE POLICY "No direct client access" ON public.guest_download_events FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
 
 CREATE INDEX IF NOT EXISTS download_events_design_id_idx ON public.download_events (design_id);
 CREATE INDEX IF NOT EXISTS guest_download_events_design_id_idx ON public.guest_download_events (design_id);
@@ -58,6 +61,8 @@ CREATE TABLE IF NOT EXISTS public.contact_rate_limits (
 ALTER TABLE public.contact_rate_limits ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.contact_rate_limits FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.contact_rate_limits TO service_role;
+DROP POLICY IF EXISTS "No direct client access" ON public.contact_rate_limits;
+CREATE POLICY "No direct client access" ON public.contact_rate_limits FOR ALL TO anon, authenticated USING (false) WITH CHECK (false);
 
 CREATE OR REPLACE FUNCTION public.submit_contact_message(p_ip_hash text, p_name text, p_email text, p_message text)
 RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
