@@ -131,9 +131,7 @@ function DesignDetail({ designs, userId }: { designs: (Design & { demoImage?: st
     }
     setBusy(true); setMessage('');
     try {
-      let visitorId = localStorage.getItem('designvault-visitor-id');
-      if (!visitorId) { visitorId = crypto.randomUUID(); localStorage.setItem('designvault-visitor-id', visitorId); }
-      const { data, error } = await supabase.functions.invoke('request-design-download', { body: { designId: design.id, visitorId } });
+      const { data, error } = await supabase.functions.invoke('request-design-download', { body: { designId: design.id } });
       if (error) {
         const response = (error as { context?: Response }).context;
         const payload = response ? await response.clone().json().catch(() => null) as { error?: string; message?: string } | null : null;
@@ -275,12 +273,33 @@ function Contact() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); if (!supabase) { setMessage('Contact form will be available after backend configuration.'); return; }
-    setBusy(true); setMessage('');
-    const form = new FormData(e.currentTarget);
-    const { error } = await supabase.from('contact_messages').insert({ name: String(form.get('name')), email: String(form.get('email')), message: String(form.get('message')) });
-    setBusy(false);
-    if (error) setMessage(error.message); else { setSent(true); e.currentTarget.reset(); }
+    e.preventDefault();
+    if (!supabase) { setMessage('Backend connection is not configured yet.'); return; }
+    const formElement = e.currentTarget;
+    const form = new FormData(formElement);
+    setBusy(true);
+    setMessage('');
+    try {
+      const { data, error } = await supabase.functions.invoke('submit-contact-message', {
+        body: {
+          name: String(form.get('name') || ''),
+          email: String(form.get('email') || ''),
+          message: String(form.get('message') || ''),
+        },
+      });
+      if (error) {
+        const response = (error as { context?: Response }).context;
+        const payload = response ? await response.clone().json().catch(() => null) as { message?: string } | null : null;
+        throw new Error(payload?.message || error.message);
+      }
+      if (data?.error) throw new Error(data.message || 'Unable to send your message.');
+      setSent(true);
+      formElement.reset();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Unable to send your message. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   };
   return <><PageIntro eyebrow="SAY HELLO" title="Let's connect." text="Have a question, suggestion or a creative collection to share? Send a note." /><section className="contact-panel glass page-width"><form onSubmit={submit}><label>Your name<input name="name" required minLength={2} placeholder="Enter your name" /></label><label>Email address<input name="email" type="email" required placeholder="you@example.com" /></label><label>Message<textarea name="message" required minLength={10} rows={5} placeholder="Write your message..." /></label><button className="primary-btn" type="submit" disabled={busy}>{busy ? 'Sending...' : 'Send message'} <ArrowRight size={16} /></button>{sent && <p className="form-success">Thanks! Your message has been sent.</p>}{message && <p className="inline-message">{message}</p>}</form></section></>;
 }
