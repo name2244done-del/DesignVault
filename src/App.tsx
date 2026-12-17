@@ -351,7 +351,7 @@ function RoutedApp() {
       <Route path="/login" element={<AuthPage onAuthenticated={authenticated} />} />
       <Route path="/signup" element={<AuthPage initialMode="signup" onAuthenticated={authenticated} />} />
       <Route path="/admin/login" element={<AuthPage adminOnly onAuthenticated={authenticated} />} />
-      <Route path="/account" element={session ? <Account userId={session.user.id} /> : <Navigate to="/login" replace />} />
+      <Route path="/account" element={authLoading ? <PageIntro eyebrow="YOUR SPACE" title="Restoring your session..." text="Please wait while we check your account." /> : session ? <Account userId={session.user.id} /> : <Navigate to="/login" replace />} />
       <Route path="/admin" element={authLoading ? <PageIntro eyebrow="SECURE AREA" title="Checking access..." text="Please wait." /> : role === 'admin' ? <AdminDashboard designs={designs} categories={categories} onRefresh={loadContent} /> : <Navigate to="/admin/login" replace />} />
       <Route path="*" element={<PageIntro eyebrow="404 — NOT FOUND" title="This page wandered off." text="The page you are looking for does not exist." />} />
     </Routes>
