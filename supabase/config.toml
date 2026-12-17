@@ -1,2 +1,5 @@
 [functions.request-design-download]
 verify_jwt = false
+
+[functions.submit-contact-message]
+verify_jwt = false
