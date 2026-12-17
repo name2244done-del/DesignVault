@@ -314,21 +314,48 @@ function RoutedApp() {
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return; }
     let active = true;
+    let authInitialized = false;
     const loadProfile = async (userId: string) => {
-      const { data } = await supabase!.from('profiles').select('role').eq('id', userId).maybeSingle();
-      if (active) setRole(data?.role || 'member');
+      const { data, error } = await supabase!.from('profiles').select('role').eq('id', userId).maybeSingle();
+      if (active && !error) setRole(data?.role || 'member');
     };
-    supabase.auth.getSession().then(({ data }) => {
+
+    // Subscribe before reading the persisted session. This prevents a slower
+    // getSession() response from overwriting a newer SIGNED_IN/SIGNED_OUT event.
+    const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
       if (!active) return;
-      const current = data.session ? { user: { id: data.session.user.id, email: data.session.user.email } } : null;
-      setSession(current); setAuthLoading(false);
-      if (current) void loadProfile(current.user.id); else setRole(null);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      authInitialized = true;
       const current = next ? { user: { id: next.user.id, email: next.user.email } } : null;
-      setSession(current); setRole(null);
-      if (current) setTimeout(() => { void loadProfile(current.user.id); }, 0);
+      setSession(current);
+      setAuthLoading(false);
+
+      if (!current) {
+        setRole(null);
+      } else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'USER_UPDATED') {
+        // Defer Supabase profile I/O until after the auth callback has returned.
+        setTimeout(() => { if (active) void loadProfile(current.user.id); }, 0);
+      }
     });
+
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active || authInitialized) return;
+      if (error) {
+        setSession(null);
+        setRole(null);
+      } else {
+        const current = data.session ? { user: { id: data.session.user.id, email: data.session.user.email } } : null;
+        setSession(current);
+        if (current) void loadProfile(current.user.id);
+        else setRole(null);
+      }
+      setAuthLoading(false);
+    }).catch(() => {
+      if (!active || authInitialized) return;
+      setSession(null);
+      setRole(null);
+      setAuthLoading(false);
+    });
+
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
   useEffect(() => { setVideoFailed(false); }, [video]);
