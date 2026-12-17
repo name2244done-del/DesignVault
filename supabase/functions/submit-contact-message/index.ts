@@ -22,7 +22,7 @@ Deno.serve(async (req: Request) => {
   try {
     const ip = req.headers.get("cf-connecting-ip")
       || req.headers.get("x-real-ip")
-      || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+      || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
     if (!ip) return json(503, { error: "rate_limit_unavailable" });
 
     const body = await req.json();
