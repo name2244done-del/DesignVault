@@ -190,7 +190,7 @@ function Account({ userId }: { userId: string }) {
   const [subscription, setSubscription] = useState(false);
   useEffect(() => {
     if (!supabase) return;
-    const start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0);
+    const start = new Date(); start.setUTCDate(1); start.setUTCHours(0, 0, 0, 0);
     Promise.all([
       supabase.from('download_events').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('downloaded_at', start.toISOString()),
       supabase.from('site_settings').select('value').eq('key', 'free_account_download_limit').maybeSingle(),
