@@ -15,7 +15,7 @@ const json = (status: number, body: Record<string, unknown>) =>
 async function guestIdentity(req: Request): Promise<string | null> {
   const forwarded = req.headers.get("cf-connecting-ip")
     || req.headers.get("x-real-ip")
-    || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   if (!forwarded) return null;
 
   // A deterministic, pseudonymous identifier binds the guest allowance to the
