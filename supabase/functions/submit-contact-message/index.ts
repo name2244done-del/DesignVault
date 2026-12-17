@@ -20,9 +20,7 @@ Deno.serve(async (req: Request) => {
   if (!supabaseUrl || !serviceRoleKey) return json(500, { error: "server_not_configured" });
 
   try {
-    const ip = req.headers.get("cf-connecting-ip")
-      || req.headers.get("x-real-ip")
-      || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+    const ip = req.headers.get("cf-connecting-ip")?.trim();
     if (!ip) return json(503, { error: "rate_limit_unavailable" });
 
     const body = await req.json();
@@ -34,7 +32,10 @@ Deno.serve(async (req: Request) => {
       return json(400, { error: "invalid_contact_input", message: "Please check the form fields and try again." });
     }
 
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip.trim()));
+    const key = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(serviceRoleKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    );
+    const digest = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ip));
     const ipHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
