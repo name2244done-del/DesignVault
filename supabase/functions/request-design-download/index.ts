@@ -12,18 +12,20 @@ const json = (status: number, body: Record<string, unknown>) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-async function guestIdentity(req: Request): Promise<string | null> {
-  const forwarded = req.headers.get("cf-connecting-ip")
-    || req.headers.get("x-real-ip")
-    || req.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  if (!forwarded) return null;
+async function hmacHex(secret: string, value: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(signature), b => b.toString(16).padStart(2, "0")).join("");
+}
 
-  // A deterministic, pseudonymous identifier binds the guest allowance to the
-  // edge-observed network address and user agent, never to browser localStorage.
+async function guestIdentity(req: Request, secret: string): Promise<string | null> {
+  // Supabase's Cloudflare ingress overwrites this header with the connecting IP.
+  const clientIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (!clientIp) return null;
   const userAgent = req.headers.get("user-agent") ?? "unknown";
-  const bytes = new TextEncoder().encode(`${forwarded.trim()}\n${userAgent}`);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  const hex = await hmacHex(secret, `${clientIp}\n${userAgent}`);
   return `${hex.slice(0,8)}-${hex.slice(8,12)}-4${hex.slice(13,16)}-a${hex.slice(17,20)}-${hex.slice(20,32)}`;
 }
 
@@ -72,7 +74,7 @@ Deno.serve(async (req: Request) => {
         return json(401, { error: "login_required", message: "Sign in and subscribe to download this design." });
       }
 
-      const visitorId = await guestIdentity(req);
+      const visitorId = await guestIdentity(req, serviceRoleKey);
       if (!visitorId) return json(503, { error: "guest_quota_unavailable", message: "Guest downloads are temporarily unavailable. Please sign in." });
 
       const { data: signed, error: signedError } = await admin.storage
